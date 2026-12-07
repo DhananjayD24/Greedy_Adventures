@@ -50,3 +50,18 @@ Requirements:
 Implement the changes, run the application, and fix any errors.
 
 3. create chatbot floating button. just write above the contact us
+
+## 3. PostgreSQL Database Setup (Using Copilot)
+1. Greedy Adventures - Take-home assignment.pdf
+ we have to build this but one by one. I have build same homepage as given site. and aslo created chatbot button on it. now we will work on database then we will focus on chatbot and SDK. I will use postgresql. only focus on that for now. If you want anything ask me for that.
+
+2. connect with database I have created .env. and use prisma. prisma/schema.prisma: generator client {
+provider = "prisma-client-js"
+}
+
+datasource db {
+provider = "postgresql"
+url = env("DATABASE_URL")
+directUrl = env("DIRECT_URL")
+}
+
