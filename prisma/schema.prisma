@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Destination {
+  id                        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                      String       @unique
+  name                      String
+  countryName               String       @map("country_name")
+  countryCode               String       @map("country_code")
+  imageUrl                  String       @map("image_url")
+  imageAlt                  String       @map("image_alt")
+  flagUrl                   String       @map("flag_url")
+  href                      String
+  altitudeFt                Int?         @map("altitude_ft")
+  startingPrice             Decimal?     @map("starting_price") @db.Decimal(10, 2)
+  startingPriceCurrencyCode String?      @map("starting_price_currency_code")
+  isActive                  Boolean      @default(true) @map("is_active")
+  createdAt                 DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  packages                  Package[]
+  mediaAssets               MediaAsset[]
+
+  @@map("destinations")
+}
+
+model Package {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId String           @map("destination_id") @db.Uuid
+  slug          String           @unique
+  packageType   String           @map("package_type")
+  title         String
+  durationLabel String           @map("duration_label")
+  priceAmount   Decimal          @map("price_amount") @db.Decimal(10, 2)
+  currencyCode  String           @map("currency_code")
+  href          String
+  displayOrder  Int              @default(0) @map("display_order")
+  isActive      Boolean          @default(true) @map("is_active")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  destination   Destination      @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  features      PackageFeature[]
+  mediaAssets   MediaAsset[]
+  bookings      Booking[]
+
+  @@index([destinationId])
+  @@map("packages")
+}
+
+model PackageFeature {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId    String  @map("package_id") @db.Uuid
+  label        String
+  iconKey      String  @map("icon_key")
+  displayOrder Int     @default(0) @map("display_order")
+  package      Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@unique([packageId, label])
+  @@map("package_features")
+}
+
+model MediaAsset {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId String?      @map("destination_id") @db.Uuid
+  packageId     String?      @map("package_id") @db.Uuid
+  assetType     String       @map("asset_type")
+  assetUrl      String       @unique @map("asset_url")
+  posterUrl     String?      @map("poster_url")
+  title         String?
+  altText       String?      @map("alt_text")
+  caption       String?
+  isPrimary     Boolean      @default(false) @map("is_primary")
+  displayOrder  Int          @default(0) @map("display_order")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  package       Package?     @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+  @@index([packageId])
+  @@map("media_assets")
+}
+
+model Faq {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  question     String   @unique
+  answer       String
+  displayOrder Int      @default(0) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("faqs")
+}
+
+model Booking {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId          String   @map("package_id") @db.Uuid
+  bookingDate        DateTime @map("booking_date") @db.Date
+  guestCount         Int      @default(1) @map("guest_count") @db.SmallInt
+  guestName          String?  @map("guest_name")
+  guestEmail         String?  @map("guest_email")
+  quotedPriceAmount  Decimal  @map("quoted_price_amount") @db.Decimal(10, 2)
+  quotedCurrencyCode String   @map("quoted_currency_code")
+  status             String   @default("confirmed")
+  confirmedAt        DateTime @default(now()) @map("confirmed_at") @db.Timestamptz(6)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  package            Package  @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  @@index([packageId])
+  @@index([bookingDate])
+  @@map("bookings")
+}
