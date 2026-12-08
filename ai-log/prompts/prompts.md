@@ -65,3 +65,21 @@ url = env("DATABASE_URL")
 directUrl = env("DIRECT_URL")
 }
 
+3. Just tell me that now how will we integrate Vercel SDK in it? (If you think any other SDK would be better then explain about that). The requirements are • Package cards in the chat: photo, price, what's included
+• Photos and videos shown inside the chat
+• A booking card with a date picker; the user confirms before anything is saved
+• Answers only from our information; when unsure, it says so and offers a human tell me for each requiremnets that how we will ensure about it. just tell dont change any code
+
+4. just tell me is this information covereed in data.js about mount abu. tell me all the information , images, videos that are stored in data.js or in postgresql about mount abu
+
+5. Use the Firecrawl MCP server to map https://greedyadventures.com/
+
+Discover all available URLs and return the list.
+
+Do not use browser search or another scraping method. I specifically want you to use the Firecrawl MCP tools.
+
+Tell me if the Firecrawl tools are unavailable. dont chnage any code
+
+6. I have connected my firecrawl MCP server as well as supabase MCP server to AI agent. the next task is scrap all data of (https://greedyadventures.com/) of all destinations, things to do at that destination, packages at that destination with all info and FAQ, memories. I want evrything. in proper well structured in database. If you want you can delete previous all data, tables in database instead of rewriting same. Keep db structure and schema such that it should be easy to fetch from it when user will ask question.
+
+7. 

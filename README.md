@@ -17,8 +17,10 @@ npm run db:migrate
 npm run db:seed
 ```
 
-`db:migrate` applies the checked-in Prisma migration, including catalog read policies and the restricted bookings table. `db:seed` loads the current homepage destinations, packages, feature lists, images, videos, and FAQs; it does not create bookings or availability. The seed can be rerun safely.
+`db:migrate` applies the checked-in Prisma migrations, including catalog read policies and the restricted bookings table. `db:seed` upserts the existing catalog and imports the Firecrawl snapshot in `prisma/data/website-pages.json`. It preserves each page's Markdown, source URL, links and image references, and builds searchable chunks plus normalized destination activities, destination history, package options and inclusions, itineraries, FAQs, and blog articles. The seed can be rerun safely and does not create bookings or availability.
 
-The server-only Prisma client is in `src/lib/prisma.ts`. The homepage still renders from `src/lib/data.ts`; database reads will be wired into app features in a later step.
+Use `searchKnowledge()` from `src/lib/knowledge.ts` for full-text search across the imported site content; it can optionally filter by destination. The server-only Prisma client is in `src/lib/prisma.ts`. The homepage still renders from `src/lib/data.ts`; database reads will be wired into app features in a later step.
+
+The site snapshot was collected with Firecrawl on December 8, 2026. It includes all 24 HTML pages listed by the site's sitemap at crawl time. It does not include assets that the crawler could not resolve as image or video URLs.
 
 Run the app with `npm run dev`.

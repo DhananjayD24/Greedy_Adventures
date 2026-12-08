@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { importSiteContent } from "./import-site-content.mjs";
 
 const prisma = new PrismaClient();
 
@@ -193,7 +194,7 @@ const packages = [
 
 const videos = [
   {
-    destinationSlug: "pattaya",
+    countryCode: "TH",
     assetUrl: "/media/reels/thailand_tandem2.mp4",
     posterUrl: "/media/reels/thailand_tandem2.jpg",
     title: "Tandem jump",
@@ -201,7 +202,7 @@ const videos = [
     displayOrder: 1,
   },
   {
-    destinationSlug: "mount-abu",
+    countryCode: "IN",
     assetUrl: "/media/reels/india_tandem2.mp4",
     posterUrl: "/media/reels/india_tandem2.jpg",
     title: "Tandem jump",
@@ -209,7 +210,7 @@ const videos = [
     displayOrder: 2,
   },
   {
-    destinationSlug: "pattaya",
+    countryCode: "TH",
     assetUrl: "/media/reels/thailand_student_1.mp4",
     posterUrl: "/media/reels/thailand_student_1.jpg",
     title: "A License course",
@@ -217,7 +218,7 @@ const videos = [
     displayOrder: 3,
   },
   {
-    destinationSlug: "russia",
+    countryCode: "RU",
     assetUrl: "/media/reels/russia_windtunnel.mp4",
     posterUrl: "/media/reels/russia_windtunnel.jpg",
     title: "Wind tunnel",
@@ -225,7 +226,7 @@ const videos = [
     displayOrder: 4,
   },
   {
-    destinationSlug: "pattaya",
+    countryCode: "TH",
     assetUrl: "/media/reels/thailand3.mp4",
     posterUrl: "/media/reels/thailand3.jpg",
     title: "Tandem jump",
@@ -233,7 +234,7 @@ const videos = [
     displayOrder: 5,
   },
   {
-    destinationSlug: "mount-abu",
+    countryCode: "IN",
     assetUrl: "/media/reels/india_tandem.mp4",
     posterUrl: "/media/reels/india_tandem.jpg",
     title: "Tandem jump",
@@ -241,7 +242,7 @@ const videos = [
     displayOrder: 6,
   },
   {
-    destinationSlug: "russia",
+    countryCode: "RU",
     assetUrl: "/media/reels/russia_tandem.mp4",
     posterUrl: "/media/reels/russia_tandem.jpg",
     title: "Student course",
@@ -249,7 +250,7 @@ const videos = [
     displayOrder: 7,
   },
   {
-    destinationSlug: "pattaya",
+    countryCode: "TH",
     assetUrl: "/media/reels/thailand_student_2.mp4",
     posterUrl: "/media/reels/thailand_student_2.jpg",
     title: "A License course",
@@ -257,7 +258,7 @@ const videos = [
     displayOrder: 8,
   },
   {
-    destinationSlug: "russia",
+    countryCode: "RU",
     assetUrl: "/media/reels/russia_student2.mp4",
     posterUrl: "/media/reels/russia_student2.jpg",
     title: "Student course",
@@ -265,7 +266,7 @@ const videos = [
     displayOrder: 9,
   },
   {
-    destinationSlug: "pattaya",
+    countryCode: "TH",
     assetUrl: "/media/reels/thailand_tandem.mp4",
     posterUrl: "/media/reels/thailand_tandem.jpg",
     title: "Tandem jump",
@@ -273,7 +274,7 @@ const videos = [
     displayOrder: 10,
   },
   {
-    destinationSlug: "russia",
+    countryCode: "RU",
     assetUrl: "/media/reels/russia_student.mp4",
     posterUrl: "/media/reels/russia_student.jpg",
     title: "Student course",
@@ -392,12 +393,9 @@ async function seed() {
   }
 
   for (const video of videos) {
-    const destinationId = destinationIds.get(video.destinationSlug);
-    if (!destinationId) {
-      throw new Error(`Missing seeded destination: ${video.destinationSlug}`);
-    }
     const data = {
       assetUrl: video.assetUrl,
+      countryCode: video.countryCode,
       posterUrl: video.posterUrl,
       title: video.title,
       caption: video.caption,
@@ -405,23 +403,40 @@ async function seed() {
     };
     await prisma.mediaAsset.upsert({
       where: { assetUrl: video.assetUrl },
-      update: { ...data, destinationId, assetType: "video" },
-      create: { ...data, destinationId, assetType: "video" },
+      update: { ...data, destinationId: null, assetType: "video" },
+      create: { ...data, destinationId: null, assetType: "video" },
     });
   }
 
   for (const faq of faqs) {
-    const { question, ...data } = faq;
-    await prisma.faq.upsert({
-      where: { question },
-      update: { ...data, isActive: true },
-      create: { question, ...data },
+    const existing = await prisma.faq.findFirst({
+      where: {
+        question: { equals: faq.question, mode: "insensitive" },
+        destinationId: null,
+        packageId: null,
+      },
     });
+    if (existing) {
+      await prisma.faq.update({
+        where: { id: existing.id },
+        data: { answer: faq.answer, displayOrder: faq.displayOrder, isActive: true },
+      });
+    } else {
+      await prisma.faq.create({
+        data: {
+          question: faq.question,
+          answer: faq.answer,
+          displayOrder: faq.displayOrder,
+        },
+      });
+    }
   }
 
+  const imported = await importSiteContent(prisma);
   console.log(
-    `Seeded ${destinations.length} destinations, ${packages.length} packages, ${packages.length + videos.length} media assets, and ${faqs.length} FAQs.`,
+    `Seeded ${destinations.length} destinations, ${packages.length} packages, ${packages.length + videos.length} legacy media assets, and ${faqs.length} starter FAQs.`,
   );
+  console.log("Imported scraped website content:", imported);
 }
 
 seed()
