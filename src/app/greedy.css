@@ -4280,8 +4280,8 @@
     position: fixed;
     right: 20px;
     bottom: calc(var(--fab-bottom) + 104px);
-    width: min(340px, calc(100vw - 32px));
-    max-height: calc(100dvh - var(--fab-bottom) - 124px);
+    width: min(440px, calc(100vw - 32px));
+    height: min(580px, calc(100dvh - var(--fab-bottom) - 124px));
     background: #fff;
     border: 1px solid #11111114;
     border-radius: 20px;
@@ -4289,6 +4289,10 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
+  }
+  .chat-panel-head,
+  .chat-panel-form {
+    flex: 0 0 auto;
   }
   .chat-panel-head {
     display: flex;
@@ -4317,13 +4321,20 @@
   }
   .chat-panel-body {
     padding: 16px;
-    min-height: 120px;
+    min-height: 0;
+    min-width: 0;
     background: #fafaf8;
-    overflow: auto;
-    flex: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 16px;
   }
   .chat-bubble {
     max-width: 88%;
+    margin: 0;
     padding: 10px 12px;
     font-size: 13px;
     line-height: 1.55;
@@ -4331,6 +4342,8 @@
     background: #fff;
     border: 1px solid #11111110;
     border-radius: 14px 14px 14px 4px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
   .chat-panel-form {
     display: flex;
@@ -4364,6 +4377,352 @@
     border: 0;
     border-radius: 10px;
     cursor: pointer;
+  }
+  .chat-send:disabled,
+  .chat-card-action:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .chat-message {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+  }
+  .chat-message-user {
+    align-items: flex-end;
+  }
+  .chat-message-user .chat-bubble {
+    color: #fff;
+    background: #171717;
+    border-color: #171717;
+    border-radius: 14px 14px 4px 14px;
+  }
+  .chat-welcome {
+    display: grid;
+    gap: 12px;
+  }
+  .chat-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chat-suggestions button,
+  .chat-human-link {
+    color: #292929;
+    background: #fff;
+    border: 1px solid #d8d8d3;
+    border-radius: 999px;
+    padding: 8px 11px;
+    font: 600 11px/1.2 var(--sans);
+    cursor: pointer;
+  }
+  .chat-thinking {
+    width: fit-content;
+    color: #666;
+    font-size: 12px;
+    animation: chat-pulse 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes chat-pulse {
+    to {
+      opacity: 0.45;
+    }
+  }
+  .chat-adventure-list,
+  .chat-media-results {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+  }
+  .chat-destination-card,
+  .chat-booking-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e6e5df;
+    border-radius: 15px;
+    box-shadow: 0 5px 16px #0000000a;
+  }
+  .chat-destination-card {
+    padding: 11px;
+  }
+  .chat-destination-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-destination-heading > img {
+    width: 58px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 9px;
+  }
+  .chat-destination-heading div {
+    display: grid;
+    gap: 3px;
+  }
+  .chat-destination-heading strong,
+  .chat-media-results > section > strong {
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .chat-destination-heading span,
+  .chat-media-results > section > strong span {
+    font-size: 11px;
+    color: #73736e;
+  }
+  .chat-card-description {
+    margin: 10px 0;
+    color: #555;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .chat-activity-list {
+    margin: 10px 0;
+    font-size: 11px;
+    color: #4a4a46;
+  }
+  .chat-activity-list > strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ink);
+  }
+  .chat-activity-list ul,
+  .chat-inclusions {
+    margin: 0;
+    padding-left: 17px;
+    line-height: 1.5;
+  }
+  .chat-package-card {
+    margin-top: 10px;
+    overflow: hidden;
+    border: 1px solid #ecebe6;
+    border-radius: 12px;
+  }
+  .chat-package-card > img {
+    width: 100%;
+    height: 118px;
+    object-fit: cover;
+    display: block;
+  }
+  .chat-package-content {
+    padding: 10px;
+  }
+  .chat-package-content h4,
+  .chat-booking-content h4 {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .chat-package-content > p,
+  .chat-booking-content > p {
+    margin: 5px 0;
+    color: #62625d;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .chat-option {
+    margin-top: 9px;
+    padding: 9px;
+    background: #fafaf8;
+    border-radius: 9px;
+  }
+  .chat-option-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: #292929;
+    font-size: 11px;
+  }
+  .chat-option-title > span {
+    padding: 3px 6px;
+    color: #4c451d;
+    background: #f4edc8;
+    border-radius: 999px;
+    font-size: 9px;
+  }
+  .chat-option-price {
+    color: var(--ink) !important;
+    font-size: 15px !important;
+    font-weight: 700;
+  }
+  .chat-option-price span {
+    margin-left: 5px;
+    color: #74746e;
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .chat-inclusions {
+    margin: 6px 0 9px;
+    color: #52524d;
+    font-size: 10px;
+  }
+  .chat-card-action {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 11px;
+    color: #fff;
+    background: #171717;
+    border: 0;
+    border-radius: 8px;
+    font: 600 11px/1.2 var(--sans);
+    cursor: pointer;
+  }
+  .chat-detail-link {
+    display: inline-block;
+    margin-top: 9px;
+    color: #35352f;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .chat-media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .chat-media-item {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    background: #f2f1ed;
+    border-radius: 9px;
+  }
+  .chat-media-item img,
+  .chat-media-item video {
+    width: 100%;
+    height: 105px;
+    object-fit: cover;
+    display: block;
+    background: #e7e6e1;
+  }
+  .chat-media-item figcaption {
+    display: grid;
+    gap: 2px;
+    padding: 6px 7px;
+    color: #4c4c47;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+  .chat-media-item figcaption span {
+    color: #777770;
+  }
+  .chat-source-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+  }
+  .chat-source-links > span {
+    color: #74746e;
+  }
+  .chat-source-links a {
+    color: #333;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .chat-booking-card {
+    width: 100%;
+  }
+  .chat-booking-card > img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+  }
+  .chat-booking-content {
+    padding: 12px;
+  }
+  .chat-card-eyebrow {
+    color: #777 !important;
+    font-size: 9px !important;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .chat-booking-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .chat-booking-form label {
+    display: grid;
+    gap: 4px;
+    color: #4c4c47;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .chat-booking-form input,
+  .chat-booking-form select {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0 8px;
+    color: #222;
+    background: #fff;
+    border: 1px solid #d8d8d3;
+    border-radius: 7px;
+    font: 500 11px/1.2 var(--sans);
+  }
+  .chat-booking-total,
+  .chat-booking-note,
+  .chat-booking-form .chat-form-error,
+  .chat-booking-form .chat-card-action {
+    grid-column: 1 / -1;
+  }
+  .chat-booking-total {
+    margin: 0 !important;
+    color: var(--ink) !important;
+    font-size: 11px !important;
+    font-weight: 700;
+  }
+  .chat-booking-note {
+    margin: 0;
+    color: #777770;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+  .chat-booking-success {
+    margin-top: 10px !important;
+    padding: 9px;
+    color: #235b32 !important;
+    background: #edf7ee;
+    border-radius: 8px;
+  }
+  .chat-form-error,
+  .chat-error {
+    color: #9e2424;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .chat-error {
+    padding: 10px;
+    background: #fff1ef;
+    border-radius: 9px;
+  }
+  .chat-error p {
+    margin: 0 0 8px;
+  }
+  .chat-error button {
+    padding: 0;
+    color: #792020;
+    background: transparent;
+    border: 0;
+    font: 700 11px/1.2 var(--sans);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .chat-human-link {
+    align-self: flex-start;
   }
   @media (max-width: 960px) {
     body:has(.pbar) .fab,

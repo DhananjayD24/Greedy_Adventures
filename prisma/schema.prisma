@@ -228,10 +228,11 @@ model PackageOption {
   pricingUnit  String             @default("per person") @map("pricing_unit")
   imageUrl     String?            @map("image_url")
   displayOrder Int                @default(0) @map("display_order")
-  isActive     Boolean     @default(true) @map("is_active")
+  isActive     Boolean            @default(true) @map("is_active")
   package      Package            @relation(fields: [packageId], references: [id], onDelete: Cascade)
   sourcePage   SourcePage         @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
   inclusions   PackageInclusion[]
+  bookings     Booking[]
 
   @@unique([packageId, title])
   @@index([packageId, displayOrder])
@@ -285,20 +286,34 @@ model BlogArticle {
 }
 
 model Booking {
-  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  packageId          String   @map("package_id") @db.Uuid
-  bookingDate        DateTime @map("booking_date") @db.Date
-  guestCount         Int      @default(1) @map("guest_count") @db.SmallInt
-  guestName          String?  @map("guest_name")
-  guestEmail         String?  @map("guest_email")
-  quotedPriceAmount  Decimal  @map("quoted_price_amount") @db.Decimal(10, 2)
-  quotedCurrencyCode String   @map("quoted_currency_code")
-  status             String   @default("confirmed")
-  confirmedAt        DateTime @default(now()) @map("confirmed_at") @db.Timestamptz(6)
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  package            Package  @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId          String         @map("package_id") @db.Uuid
+  packageOptionId    String?        @map("package_option_id") @db.Uuid
+  bookingDate        DateTime       @map("booking_date") @db.Date
+  guestCount         Int            @default(1) @map("guest_count") @db.SmallInt
+  guestName          String?        @map("guest_name")
+  guestEmail         String?        @map("guest_email")
+  quotedPriceAmount  Decimal        @map("quoted_price_amount") @db.Decimal(10, 2)
+  quotedCurrencyCode String         @map("quoted_currency_code")
+  status             String         @default("pending")
+  confirmedAt        DateTime?      @map("confirmed_at") @db.Timestamptz(6)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  package            Package        @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  packageOption      PackageOption? @relation(fields: [packageOptionId], references: [id], onDelete: SetNull)
 
   @@index([packageId])
+  @@index([packageOptionId])
   @@index([bookingDate])
   @@map("bookings")
+}
+
+model ContactRequest {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  phone     String
+  status    String   @default("pending")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt])
+  @@map("contact_requests")
 }

@@ -82,4 +82,14 @@ Tell me if the Firecrawl tools are unavailable. dont chnage any code
 
 6. I have connected my firecrawl MCP server as well as supabase MCP server to AI agent. the next task is scrap all data of (https://greedyadventures.com/) of all destinations, things to do at that destination, packages at that destination with all info and FAQ, memories. I want evrything. in proper well structured in database. If you want you can delete previous all data, tables in database instead of rewriting same. Keep db structure and schema such that it should be easy to fetch from it when user will ask question.
 
-7. 
+
+
+## 4. Chatbot & SDK Integration (Using Copilot)
+1. we have created a chatbot UI previously. now develop its backend, all tools/functions to fetch data from database so LLM will able to generate answer from it. Use vercel AI SDK for this. we will use gemini or grok llm whicherver you feel best. chatbot should provide following functionality.
+• A chat widget on a copy of our homepage (done)
+• Package cards in the chat: photo, price, what's included
+• Photos and videos shown inside the chat
+• A booking card with a date picker; the user confirms before anything is saved
+• Answers only from our information; when unsure, it says so and offers a human. if you want anything then ask me like llm api or other anything. make bot such as it will attract customers. for ex. if customer talking about pattaya trip then show photos videos experiences of that trip. or takilking about skydiving then show sbout that. Dont show evrything from database unless asked for that. Just something to attaract.
+
+2. 

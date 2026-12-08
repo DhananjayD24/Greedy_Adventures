@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { ChatIcon, CloseIcon, HeadsetIcon } from "./icons";
+import { ChatPanel } from "./ChatPanel";
 
 export function ContactWidget() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -9,7 +11,8 @@ export function ContactWidget() {
   const chatButtonRef = useRef<HTMLButtonElement>(null);
   const [sent, setSent] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [chatMessage, setChatMessage] = useState("");
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactError, setContactError] = useState("");
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -21,6 +24,7 @@ export function ContactWidget() {
         event.preventDefault();
         setChatOpen(false);
         setSent(false);
+        setContactError("");
         const dialog = dialogRef.current;
         if (dialog && !dialog.open) dialog.showModal();
         return;
@@ -45,6 +49,51 @@ export function ContactWidget() {
   }, [chatOpen]);
 
   const close = () => dialogRef.current?.close();
+  const openContact = () => {
+    setChatOpen(false);
+    setSent(false);
+    setContactError("");
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  };
+
+  async function submitContact(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setContactError("");
+    setContactSubmitting(true);
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.get("name"),
+          phone: formData.get("phone"),
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const message =
+          typeof result === "object" &&
+          result !== null &&
+          "error" in result &&
+          typeof result.error === "string"
+            ? result.error
+            : "We couldn't save your request. Please try again.";
+        throw new Error(message);
+      }
+      setSent(true);
+    } catch (error) {
+      setContactError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't save your request. Please try again.",
+      );
+    } finally {
+      setContactSubmitting(false);
+    }
+  }
 
   return (
     <>
@@ -68,7 +117,7 @@ export function ContactWidget() {
           <>
             <h2 id="contactTitle">Thanks!</h2>
             <p className="cd-sub">
-              We&apos;ll call you back shortly. Blue skies!
+              Your callback request is with our team. Blue skies!
             </p>
             <button
               className="btn btn-dark cd-send"
@@ -87,10 +136,7 @@ export function ContactWidget() {
             </p>
             <form
               className="cd-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setSent(true);
-              }}
+              onSubmit={submitContact}
             >
               <label className="cd-field">
                 <span>Your name</span>
@@ -100,8 +146,17 @@ export function ContactWidget() {
                 <span>Phone number</span>
                 <input name="phone" type="tel" autoComplete="tel" required />
               </label>
-              <button className="btn btn-dark cd-send" type="submit">
-                Request a callback
+              {contactError && (
+                <p className="chat-form-error" role="alert">
+                  {contactError}
+                </p>
+              )}
+              <button
+                className="btn btn-dark cd-send"
+                type="submit"
+                disabled={contactSubmitting}
+              >
+                {contactSubmitting ? "Sending request…" : "Request a callback"}
               </button>
             </form>
           </>
@@ -109,50 +164,11 @@ export function ContactWidget() {
       </dialog>
 
       {chatOpen && (
-        <div
-          ref={chatPanelRef}
-          className="chat-panel"
-          role="dialog"
-          aria-label="Chat with us"
-          aria-modal="false"
-        >
-          <div className="chat-panel-head">
-            <div>
-              <p className="chat-panel-title">Chat with us</p>
-              <p className="chat-panel-sub">We usually reply in a few minutes.</p>
-            </div>
-            <button
-              type="button"
-              className="cd-close"
-              aria-label="Close chat"
-              onClick={() => setChatOpen(false)}
-            >
-              <CloseIcon />
-            </button>
-          </div>
-          <div className="chat-panel-body">
-            <p className="chat-bubble">Hi! How can we help with your jump?</p>
-          </div>
-          <form
-            className="chat-panel-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setChatMessage("");
-            }}
-          >
-            <input
-              className="chat-input"
-              type="text"
-              name="message"
-              placeholder="Type a message..."
-              value={chatMessage}
-              onChange={(event) => setChatMessage(event.target.value)}
-              aria-label="Message"
-            />
-            <button className="chat-send" type="submit">
-              Send
-            </button>
-          </form>
+        <div ref={chatPanelRef} className="chat-panel-anchor">
+          <ChatPanel
+            onClose={() => setChatOpen(false)}
+            onContact={openContact}
+          />
         </div>
       )}
 
