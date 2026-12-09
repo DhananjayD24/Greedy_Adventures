@@ -92,4 +92,8 @@ Tell me if the Firecrawl tools are unavailable. dont chnage any code
 • A booking card with a date picker; the user confirms before anything is saved
 • Answers only from our information; when unsure, it says so and offers a human. if you want anything then ask me like llm api or other anything. make bot such as it will attract customers. for ex. if customer talking about pattaya trip then show photos videos experiences of that trip. or takilking about skydiving then show sbout that. Dont show evrything from database unless asked for that. Just something to attaract.
 
-2. 
+2.
+
+## Additional Copilot Session Log
+
+The original notes above are preserved. The available Copilot-session prompts, in order, are recorded in [session-prompts.md](./session-prompts.md). That transcript redacts a posted API key and a local attachment path; it covers the session history available to this workspace, not unexported prompts from other AI tools.
