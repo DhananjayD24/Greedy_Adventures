@@ -9,43 +9,55 @@ datasource db {
 }
 
 model Destination {
-  id                        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug                      String       @unique
+  id                        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                      String                @unique
   name                      String
-  countryName               String       @map("country_name")
-  countryCode               String       @map("country_code")
-  imageUrl                  String       @map("image_url")
-  imageAlt                  String       @map("image_alt")
-  flagUrl                   String       @map("flag_url")
+  countryName               String                @map("country_name")
+  countryCode               String                @map("country_code")
+  imageUrl                  String                @map("image_url")
+  imageAlt                  String                @map("image_alt")
+  flagUrl                   String                @map("flag_url")
   href                      String
-  altitudeFt                Int?         @map("altitude_ft")
-  startingPrice             Decimal?     @map("starting_price") @db.Decimal(10, 2)
-  startingPriceCurrencyCode String?      @map("starting_price_currency_code")
-  isActive                  Boolean      @default(true) @map("is_active")
-  createdAt                 DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  altitudeFt                Int?                  @map("altitude_ft")
+  startingPrice             Decimal?              @map("starting_price") @db.Decimal(10, 2)
+  startingPriceCurrencyCode String?               @map("starting_price_currency_code")
+  description               String?               @db.Text
+  thingsToDoSummary         String?               @map("things_to_do_summary") @db.Text
+  isActive                  Boolean               @default(true) @map("is_active")
+  createdAt                 DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   packages                  Package[]
   mediaAssets               MediaAsset[]
+  sourcePages               SourcePage[]
+  activities                DestinationActivity[]
+  memories                  DestinationMemory[]
+  faqs                      Faq[]
 
   @@map("destinations")
 }
 
 model Package {
-  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  destinationId String           @map("destination_id") @db.Uuid
-  slug          String           @unique
-  packageType   String           @map("package_type")
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId String                 @map("destination_id") @db.Uuid
+  slug          String                 @unique
+  packageType   String                 @map("package_type")
   title         String
-  durationLabel String           @map("duration_label")
-  priceAmount   Decimal          @map("price_amount") @db.Decimal(10, 2)
-  currencyCode  String           @map("currency_code")
+  description   String?                @db.Text
+  durationLabel String                 @map("duration_label")
+  priceAmount   Decimal                @map("price_amount") @db.Decimal(10, 2)
+  currencyCode  String                 @map("currency_code")
   href          String
-  displayOrder  Int              @default(0) @map("display_order")
-  isActive      Boolean          @default(true) @map("is_active")
-  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  destination   Destination      @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  displayOrder  Int                    @default(0) @map("display_order")
+  isActive      Boolean                @default(true) @map("is_active")
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  destination   Destination            @relation(fields: [destinationId], references: [id], onDelete: Restrict)
   features      PackageFeature[]
   mediaAssets   MediaAsset[]
   bookings      Booking[]
+  options       PackageOption[]
+  inclusions    PackageInclusion[]
+  itinerary     PackageItineraryStep[]
+  sourcePages   SourcePage[]
+  faqs          Faq[]
 
   @@index([destinationId])
   @@map("packages")
@@ -69,6 +81,7 @@ model MediaAsset {
   packageId     String?      @map("package_id") @db.Uuid
   assetType     String       @map("asset_type")
   assetUrl      String       @unique @map("asset_url")
+  countryCode   String?      @map("country_code")
   posterUrl     String?      @map("poster_url")
   title         String?
   altText       String?      @map("alt_text")
@@ -82,35 +95,225 @@ model MediaAsset {
 
   @@index([destinationId])
   @@index([packageId])
+  @@index([countryCode])
   @@map("media_assets")
 }
 
 model Faq {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  question     String   @unique
-  answer       String
-  displayOrder Int      @default(0) @map("display_order")
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId String?      @map("destination_id") @db.Uuid
+  packageId     String?      @map("package_id") @db.Uuid
+  sourcePageId  String?      @map("source_page_id") @db.Uuid
+  question      String
+  answer        String       @db.Text
+  displayOrder  Int          @default(0) @map("display_order")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  package       Package?     @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  sourcePage    SourcePage?  @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
 
+  @@index([destinationId, displayOrder])
+  @@index([packageId, displayOrder])
   @@map("faqs")
 }
 
+model SourcePage {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  url           String                 @unique
+  pageType      String                 @map("page_type")
+  title         String
+  description   String?                @db.Text
+  markdown      String                 @db.Text
+  contentHash   String                 @map("content_hash")
+  crawlId       String?                @map("crawl_id")
+  metadata      Json?
+  links         Json?
+  imageUrls     Json?                  @map("image_urls")
+  scrapedAt     DateTime               @default(now()) @map("scraped_at") @db.Timestamptz(6)
+  destinationId String?                @map("destination_id") @db.Uuid
+  packageId     String?                @map("package_id") @db.Uuid
+  destination   Destination?           @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  package       Package?               @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  chunks        KnowledgeChunk[]
+  pageMedia     PageMediaAsset[]
+  activities    DestinationActivity[]
+  memories      DestinationMemory[]
+  options       PackageOption[]
+  inclusions    PackageInclusion[]
+  itinerary     PackageItineraryStep[]
+  faqs          Faq[]
+  article       BlogArticle?
+
+  @@index([pageType, scrapedAt])
+  @@index([destinationId])
+  @@index([packageId])
+  @@map("source_pages")
+}
+
+model KnowledgeChunk {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourcePageId String     @map("source_page_id") @db.Uuid
+  chunkIndex   Int        @map("chunk_index")
+  heading      String?
+  sectionType  String     @map("section_type")
+  content      String     @db.Text
+  sourcePage   SourcePage @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@unique([sourcePageId, chunkIndex])
+  @@index([sectionType])
+  @@map("knowledge_chunks")
+}
+
+model PageMediaAsset {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourcePageId String     @map("source_page_id") @db.Uuid
+  assetType    String     @map("asset_type")
+  assetUrl     String     @map("asset_url")
+  posterUrl    String?    @map("poster_url")
+  title        String?
+  altText      String?    @map("alt_text")
+  displayOrder Int        @default(0) @map("display_order")
+  sourcePage   SourcePage @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@unique([sourcePageId, assetUrl])
+  @@index([assetType])
+  @@map("page_media_assets")
+}
+
+model DestinationActivity {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId String      @map("destination_id") @db.Uuid
+  sourcePageId  String      @map("source_page_id") @db.Uuid
+  title         String
+  description   String?     @db.Text
+  category      String      @default("adventure")
+  imageUrl      String?     @map("image_url")
+  imageAlt      String?     @map("image_alt")
+  displayOrder  Int         @default(0) @map("display_order")
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  sourcePage    SourcePage  @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@unique([destinationId, title])
+  @@index([destinationId, category, displayOrder])
+  @@map("destination_activities")
+}
+
+model DestinationMemory {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId  String      @map("destination_id") @db.Uuid
+  sourcePageId   String      @map("source_page_id") @db.Uuid
+  eventDateLabel String?     @map("event_date_label")
+  title          String
+  description    String?     @db.Text
+  imageUrl       String?     @map("image_url")
+  imageAlt       String?     @map("image_alt")
+  displayOrder   Int         @default(0) @map("display_order")
+  destination    Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  sourcePage     SourcePage  @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId, displayOrder])
+  @@map("destination_memories")
+}
+
+model PackageOption {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId    String             @map("package_id") @db.Uuid
+  sourcePageId String             @map("source_page_id") @db.Uuid
+  title        String
+  description  String?            @db.Text
+  badge        String?
+  priceAmount  Decimal            @map("price_amount") @db.Decimal(10, 2)
+  currencyCode String             @map("currency_code")
+  pricingUnit  String             @default("per person") @map("pricing_unit")
+  imageUrl     String?            @map("image_url")
+  displayOrder Int                @default(0) @map("display_order")
+  isActive     Boolean            @default(true) @map("is_active")
+  package      Package            @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  sourcePage   SourcePage         @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+  inclusions   PackageInclusion[]
+  bookings     Booking[]
+
+  @@unique([packageId, title])
+  @@index([packageId, displayOrder])
+  @@map("package_options")
+}
+
+model PackageInclusion {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId       String         @map("package_id") @db.Uuid
+  packageOptionId String?        @map("package_option_id") @db.Uuid
+  sourcePageId    String         @map("source_page_id") @db.Uuid
+  label           String
+  included        Boolean        @default(true)
+  displayOrder    Int            @default(0) @map("display_order")
+  package         Package        @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  packageOption   PackageOption? @relation(fields: [packageOptionId], references: [id], onDelete: Cascade)
+  sourcePage      SourcePage     @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId, included, displayOrder])
+  @@index([packageOptionId])
+  @@map("package_inclusions")
+}
+
+model PackageItineraryStep {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId    String     @map("package_id") @db.Uuid
+  sourcePageId String     @map("source_page_id") @db.Uuid
+  stepNumber   Int        @map("step_number")
+  title        String
+  description  String     @db.Text
+  imageUrl     String?    @map("image_url")
+  imageAlt     String?    @map("image_alt")
+  package      Package    @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  sourcePage   SourcePage @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@unique([packageId, stepNumber])
+  @@map("package_itinerary_steps")
+}
+
+model BlogArticle {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourcePageId  String     @unique @map("source_page_id") @db.Uuid
+  slug          String     @unique
+  title         String
+  excerpt       String?    @db.Text
+  body          String     @db.Text
+  coverImageUrl String?    @map("cover_image_url")
+  sourcePage    SourcePage @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@map("blog_articles")
+}
+
 model Booking {
-  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  packageId          String   @map("package_id") @db.Uuid
-  bookingDate        DateTime @map("booking_date") @db.Date
-  guestCount         Int      @default(1) @map("guest_count") @db.SmallInt
-  guestName          String?  @map("guest_name")
-  guestEmail         String?  @map("guest_email")
-  quotedPriceAmount  Decimal  @map("quoted_price_amount") @db.Decimal(10, 2)
-  quotedCurrencyCode String   @map("quoted_currency_code")
-  status             String   @default("confirmed")
-  confirmedAt        DateTime @default(now()) @map("confirmed_at") @db.Timestamptz(6)
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  package            Package  @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId          String         @map("package_id") @db.Uuid
+  packageOptionId    String?        @map("package_option_id") @db.Uuid
+  bookingDate        DateTime       @map("booking_date") @db.Date
+  guestCount         Int            @default(1) @map("guest_count") @db.SmallInt
+  guestName          String?        @map("guest_name")
+  guestEmail         String?        @map("guest_email")
+  quotedPriceAmount  Decimal        @map("quoted_price_amount") @db.Decimal(10, 2)
+  quotedCurrencyCode String         @map("quoted_currency_code")
+  status             String         @default("pending")
+  confirmedAt        DateTime?      @map("confirmed_at") @db.Timestamptz(6)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  package            Package        @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  packageOption      PackageOption? @relation(fields: [packageOptionId], references: [id], onDelete: SetNull)
 
   @@index([packageId])
+  @@index([packageOptionId])
   @@index([bookingDate])
   @@map("bookings")
+}
+
+model ContactRequest {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  phone     String
+  status    String   @default("pending")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt])
+  @@map("contact_requests")
 }
